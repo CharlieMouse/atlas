@@ -1,0 +1,226 @@
+[
+  {
+    "id": "CASE-01-VAGUE-ONE-LINER",
+    "description": "Ambiguous one-liner with minimal/vague reply -> NEEDS_CLARIFICATION, score < 0.40, missing Data I/O, Edge Cases, Acceptance Criteria, and NFR Bounds",
+    "intake": {
+      "intake_id": "11111111-1111-4111-8111-111111111101",
+      "submitter": {
+        "email": "ops@atlas.enterprise",
+        "name": "Samir Patel",
+        "role": "Operations Analyst"
+      },
+      "business_unit": "Operations",
+      "raw_description": "We need to fix broker rebate calculations for tier 3 clients.",
+      "urgency": "Medium"
+    },
+    "turns": [
+      {
+        "title": "Fix broker rebate calculations for tier 3 clients"
+      }
+    ],
+    "expected": {
+      "state": "NEEDS_CLARIFICATION",
+      "turn_count": 1,
+      "score_min": 0.0,
+      "score_max": 0.39,
+      "failing_dimensions": [
+        "data_ingress_egress",
+        "deterministic_edge_cases",
+        "acceptance_criteria",
+        "nfr_bounds"
+      ],
+      "missing_keywords": [
+        "input_data",
+        "failure boundary",
+        "gherkin",
+        "latency SLA"
+      ],
+      "exact_missing_count": null
+    }
+  },
+  {
+    "id": "CASE-02-FUNCTIONAL-BUT-NO-NFR",
+    "description": "Clear actors, data I/O, deterministic edge cases, and Given/When/Then, but missing quantitative SLAs / NFR bounds -> NEEDS_CLARIFICATION, score in [0.70, 0.84]",
+    "intake": {
+      "intake_id": "11111111-1111-4111-8111-111111111102",
+      "submitter": {
+        "email": "trader@atlas.enterprise",
+        "name": "Jordan Blake",
+        "role": "Equity Desk Lead"
+      },
+      "business_unit": "Trading",
+      "raw_description": "Calculate monthly client fee rebates based on executed equity volume.",
+      "urgency": "High"
+    },
+    "turns": [
+      {
+        "title": "Client Fee Rebate Calculator",
+        "domain": "Trading Operations",
+        "actors": [
+          {
+            "role": "Operations Analyst",
+            "permissions": ["read:executions", "approve:rebates"]
+          }
+        ],
+        "functional_requirements": [
+          {
+            "id": "FR-001",
+            "description": "Aggregate monthly client fills and compute tiered rebate amounts, rejecting invalid account IDs.",
+            "input_data": {
+              "account_id": "string",
+              "month": "string",
+              "executed_notional_usd": "number"
+            },
+            "output_data": {
+              "rebate_usd": "number",
+              "tier_applied": "string"
+            }
+          }
+        ],
+        "edge_cases": [
+          {
+            "condition": "Upstream billing ledger timeout",
+            "handling": "Retry 3 times with exponential backoff, then return 504"
+          }
+        ],
+        "acceptance_criteria": [
+          {
+            "scenario_id": "AC-001",
+            "title": "Compute Tier 1 rebate for high-volume client",
+            "given": ["Client account executed $100M notional in November"],
+            "when": ["Monthly rebate batch runs"],
+            "then": ["Rebate of 0.5 bps is credited to the client ledger"]
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "state": "NEEDS_CLARIFICATION",
+      "turn_count": 1,
+      "score_min": 0.70,
+      "score_max": 0.84,
+      "failing_dimensions": ["nfr_bounds"],
+      "missing_keywords": ["latency SLA", "security classification"],
+      "exact_missing_count": null
+    }
+  },
+  {
+    "id": "CASE-03-GOLDEN-COMPLETE-SPEC",
+    "description": "Complete specification addressing all 5 rubric dimensions -> SPEC_READY, score >= 0.85, 0 missing elements",
+    "intake": {
+      "intake_id": "11111111-1111-4111-8111-111111111103",
+      "submitter": {
+        "email": "risk@atlas.enterprise",
+        "name": "Elena Vance",
+        "role": "Process Owner"
+      },
+      "business_unit": "Risk",
+      "raw_description": "Automate intraday collateral margin call settlement and exception alerts.",
+      "urgency": "Critical"
+    },
+    "turns": [
+      {
+        "title": "Intraday Collateral Margin Call Settlement",
+        "domain": "Collateral Management",
+        "actors": [
+          {
+            "role": "Collateral Operator",
+            "permissions": ["read:margin_calls", "initiate:settlement"]
+          },
+          {
+            "role": "Risk Officer",
+            "permissions": ["approve:exceptions", "read:audit_log"]
+          }
+        ],
+        "functional_requirements": [
+          {
+            "id": "FR-001",
+            "description": "Compute intraday variation margin call and route settlement instruction.",
+            "input_data": {
+              "counterparty_id": "string",
+              "mtm_exposure_usd": "number",
+              "posted_collateral_usd": "number"
+            },
+            "output_data": {
+              "margin_call_usd": "number",
+              "settlement_status": "string"
+            }
+          }
+        ],
+        "edge_cases": [
+          {
+            "condition": "Custodian settlement gateway timeout > 200ms",
+            "handling": "Fail closed with 504 and queue manual maker-checker review"
+          }
+        ],
+        "acceptance_criteria": [
+          {
+            "scenario_id": "AC-001",
+            "title": "Issue margin call when exposure exceeds threshold",
+            "given": ["Counterparty MTM deficit is $2.5M above threshold"],
+            "when": ["Intraday margin run executes"],
+            "then": ["A $2.5M margin call instruction is dispatched"]
+          },
+          {
+            "scenario_id": "AC-002",
+            "title": "Queue manual review on custodian timeout",
+            "given": ["Custodian gateway is unresponsive beyond 200ms"],
+            "when": ["Settlement dispatch is attempted"],
+            "then": ["Timeout error is logged and maker-checker review is created"]
+          }
+        ],
+        "non_functional_requirements": {
+          "latency_sla_ms": 200,
+          "security_classification": "Confidential",
+          "availability_target": 99.95
+        }
+      }
+    ],
+    "expected": {
+      "state": "SPEC_READY",
+      "turn_count": 1,
+      "score_min": 0.85,
+      "score_max": 1.0,
+      "failing_dimensions": [],
+      "missing_keywords": [],
+      "exact_missing_count": 0
+    }
+  },
+  {
+    "id": "CASE-04-MAX-TURNS-EXHAUSTION",
+    "description": "5 consecutive vague/incomplete turns -> turn_count 5, score < 0.85, ESCALATED_HUMAN_TRIAGE",
+    "intake": {
+      "intake_id": "11111111-1111-4111-8111-111111111104",
+      "submitter": {
+        "email": "pm@atlas.enterprise",
+        "name": "Lin Zhou",
+        "role": "Portfolio Manager"
+      },
+      "business_unit": "Finance",
+      "raw_description": "Build a new fee allocation dashboard for portfolio managers.",
+      "urgency": "Low"
+    },
+    "turns": [
+      { "title": "Fee allocation dashboard turn 1" },
+      { "title": "Fee allocation dashboard turn 2" },
+      { "title": "Fee allocation dashboard turn 3" },
+      { "title": "Fee allocation dashboard turn 4" },
+      { "title": "Fee allocation dashboard turn 5" }
+    ],
+    "expected": {
+      "state": "ESCALATED_HUMAN_TRIAGE",
+      "turn_count": 5,
+      "score_min": 0.0,
+      "score_max": 0.84,
+      "failing_dimensions": [
+        "actor_role_model",
+        "data_ingress_egress",
+        "deterministic_edge_cases",
+        "acceptance_criteria",
+        "nfr_bounds"
+      ],
+      "missing_keywords": ["latency SLA"],
+      "exact_missing_count": null
+    }
+  }
+]

@@ -1,0 +1,307 @@
+{
+  "version": "1.1.0",
+  "updated_at": "2026-12-04T14:00:00Z",
+  "lines_of_business": [
+    {
+      "lob_id": "lob-investments",
+      "name": "Investments",
+      "code": "INV"
+    }
+  ],
+  "departments": [
+    {
+      "department_id": "dept-portfolio-mgmt",
+      "lob_id": "lob-investments",
+      "name": "Portfolio Management",
+      "cost_center": "CC-4100",
+      "parent_department_id": null
+    },
+    {
+      "department_id": "dept-trading-execution",
+      "lob_id": "lob-investments",
+      "name": "Trading & Execution",
+      "cost_center": "CC-4200",
+      "parent_department_id": null
+    },
+    {
+      "department_id": "dept-investment-ops",
+      "lob_id": "lob-investments",
+      "name": "Investment Operations",
+      "cost_center": "CC-4300",
+      "parent_department_id": null
+    },
+    {
+      "department_id": "dept-risk-compliance",
+      "lob_id": "lob-investments",
+      "name": "Risk & Compliance",
+      "cost_center": "CC-4400",
+      "parent_department_id": null
+    }
+  ],
+  "teams": [
+    {
+      "team_id": "team-equity-trading-desk",
+      "department_id": "dept-trading-execution",
+      "name": "Equity Trading Desk",
+      "lead_email": "marcus.chen@atlas.enterprise",
+      "slack_channel": "#inv-equity-desk"
+    },
+    {
+      "team_id": "team-collateral-ops",
+      "department_id": "dept-investment-ops",
+      "name": "Collateral & Clearing Operations",
+      "lead_email": "priya.nair@atlas.enterprise",
+      "slack_channel": "#inv-collateral-ops"
+    },
+    {
+      "team_id": "team-market-credit-risk",
+      "department_id": "dept-risk-compliance",
+      "name": "Market & Credit Risk",
+      "lead_email": "david.kowalski@atlas.enterprise",
+      "slack_channel": "#inv-market-credit-risk"
+    },
+    {
+      "team_id": "team-quant-strategies",
+      "department_id": "dept-portfolio-mgmt",
+      "name": "Quantitative Strategies",
+      "lead_email": "lin.zhou@atlas.enterprise",
+      "slack_channel": "#inv-quant-strategies"
+    }
+  ],
+  "processes": [
+    {
+      "process_id": "proc-intraday-margin-call",
+      "name": "Intraday Margin Call Settlement",
+      "description": "Intraday bilateral margin calculation, dispute reconciliation, and collateral settlement co-owned by Collateral & Clearing Operations and Market & Credit Risk.",
+      "criticality": "TIER_1",
+      "owning_team_ids": ["team-collateral-ops", "team-market-credit-risk"],
+      "department_ids": ["dept-investment-ops", "dept-risk-compliance"],
+      "primary_capability_id": "cap-collateral-settlement",
+      "assisted_by_system_ids": [
+        "asset-legacy-margin-db",
+        "asset-margin-excel-model",
+        "asset-risk-analytics-py"
+      ],
+      "process_owner_email": "elena.vance@atlas.enterprise",
+      "change_authority_email": "david.kowalski@atlas.enterprise",
+      "tags": {
+        "makerCheckerRequired": true,
+        "regulatoryRegime": "EMIR",
+        "slaCutoffHourUtc": 16
+      }
+    },
+    {
+      "process_id": "proc-equity-order-routing",
+      "name": "Institutional Equity Order Routing",
+      "description": "Smart order routing and execution capture for institutional equity trading desks.",
+      "criticality": "TIER_1",
+      "owning_team_ids": ["team-equity-trading-desk", "team-quant-strategies"],
+      "department_ids": ["dept-trading-execution", "dept-portfolio-mgmt"],
+      "primary_capability_id": "cap-equity-execution",
+      "assisted_by_system_ids": ["asset-equity-exec-gateway"],
+      "process_owner_email": "marcus.chen@atlas.enterprise",
+      "change_authority_email": "lin.zhou@atlas.enterprise",
+      "tags": {
+        "bestExecutionAudit": true,
+        "venueCount": 14
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "capability_id": "cap-collateral-settlement",
+      "name": "Intraday Collateral & Margin Settlement",
+      "domain_tag": "collateral-management",
+      "process_ids": ["proc-intraday-margin-call"],
+      "supporting_system_ids": [
+        "asset-legacy-margin-db",
+        "asset-margin-excel-model",
+        "asset-risk-analytics-py"
+      ]
+    },
+    {
+      "capability_id": "cap-equity-execution",
+      "name": "Low-Latency Equity Execution",
+      "domain_tag": "order-execution",
+      "process_ids": ["proc-equity-order-routing"],
+      "supporting_system_ids": ["asset-equity-exec-gateway"]
+    }
+  ],
+  "technology_assets": [
+    {
+      "asset_id": "asset-legacy-margin-db",
+      "name": "Legacy Margin Ledger SQL",
+      "description": "Core SQL Server stored-procedure ledger tracking bilateral collateral balances and margin calls.",
+      "asset_type": "legacy_database",
+      "owner_team_id": "team-collateral-ops",
+      "lead_email": "priya.nair@atlas.enterprise",
+      "governance_tier": "TIER_1",
+      "runtime_stack": {
+        "primary_language": "T-SQL",
+        "frameworks": [],
+        "database_engine": "SQL Server 2019"
+      },
+      "location": {
+        "repository_type": "db_instance",
+        "uri": "mssql://inv-prod-margin.atlas.internal:1433/MarginLedger",
+        "default_branch": "main"
+      },
+      "business_criticality": "MISSION_CRITICAL",
+      "data_sensitivity": "CONFIDENTIAL",
+      "rpo_hours": 0.25,
+      "rto_hours": 1,
+      "security_scan_status": {
+        "last_scanned_at": "2026-12-01T06:00:00Z",
+        "cve_count_high": 0,
+        "posture": "COMPLIANT"
+      },
+      "supported_process_ids": ["proc-intraday-margin-call"],
+      "supported_team_ids": ["team-collateral-ops", "team-market-credit-risk"],
+      "tags": {
+        "annualLicenseCost": 45000,
+        "makerCheckerRequired": true
+      }
+    },
+    {
+      "asset_id": "asset-margin-excel-model",
+      "name": "Intraday Haircut & Dispute Workbook",
+      "description": "Operational Excel VBA workbook used for manual collateral haircut overrides and counterparty dispute sign-off.",
+      "asset_type": "excel_model",
+      "owner_team_id": "team-collateral-ops",
+      "lead_email": "priya.nair@atlas.enterprise",
+      "governance_tier": "TIER_2",
+      "runtime_stack": {
+        "primary_language": "VBA",
+        "frameworks": ["Excel 365"]
+      },
+      "location": {
+        "repository_type": "network_share",
+        "uri": "\\\\atlas-fs01\\investments\\collateral\\Margin_Haircut_v4.xlsm"
+      },
+      "business_criticality": "OPERATIONAL",
+      "data_sensitivity": "CONFIDENTIAL",
+      "rpo_hours": 4,
+      "rto_hours": 8,
+      "security_scan_status": {
+        "last_scanned_at": "2026-11-28T12:00:00Z",
+        "cve_count_high": 1,
+        "posture": "WARNING"
+      },
+      "supported_process_ids": ["proc-intraday-margin-call"],
+      "supported_team_ids": ["team-collateral-ops"],
+      "tags": {
+        "hasVbaPassword": true,
+        "eucRiskTier": "High"
+      }
+    },
+    {
+      "asset_id": "asset-risk-analytics-py",
+      "name": "Market Risk VaR & Margin Analytics",
+      "description": "Python FastAPI service computing stressed VaR and intraday initial margin sensitivities.",
+      "asset_type": "web_service",
+      "owner_team_id": "team-market-credit-risk",
+      "lead_email": "elena.vance@atlas.enterprise",
+      "governance_tier": "TIER_1",
+      "runtime_stack": {
+        "primary_language": "Python",
+        "frameworks": ["FastAPI", "NumPy", "Pandas"],
+        "database_engine": "PostgreSQL 16"
+      },
+      "location": {
+        "repository_type": "github",
+        "uri": "https://github.com/atlas-enterprise/risk-analytics-py",
+        "default_branch": "main"
+      },
+      "business_criticality": "BUSINESS_CRITICAL",
+      "data_sensitivity": "RESTRICTED",
+      "rpo_hours": 0.5,
+      "rto_hours": 2,
+      "security_scan_status": {
+        "last_scanned_at": "2026-12-03T02:15:00Z",
+        "cve_count_high": 0,
+        "posture": "COMPLIANT"
+      },
+      "supported_process_ids": ["proc-intraday-margin-call"],
+      "supported_team_ids": ["team-market-credit-risk", "team-quant-strategies"],
+      "tags": {
+        "gpuAccelerated": false,
+        "soc2InScope": true
+      }
+    },
+    {
+      "asset_id": "asset-equity-exec-gateway",
+      "name": "Equity Execution API Gateway",
+      "description": "FIX/REST execution gateway for institutional equity order routing.",
+      "asset_type": "api_gateway",
+      "owner_team_id": "team-equity-trading-desk",
+      "lead_email": "marcus.chen@atlas.enterprise",
+      "governance_tier": "TIER_1",
+      "runtime_stack": {
+        "primary_language": "TypeScript",
+        "frameworks": ["Fastify"]
+      },
+      "location": {
+        "repository_type": "github",
+        "uri": "https://github.com/atlas-enterprise/equity-exec-gateway",
+        "default_branch": "main"
+      },
+      "business_criticality": "MISSION_CRITICAL",
+      "data_sensitivity": "CONFIDENTIAL",
+      "rpo_hours": 0.1,
+      "rto_hours": 0.5,
+      "security_scan_status": {
+        "last_scanned_at": "2026-12-03T04:00:00Z",
+        "cve_count_high": 0,
+        "posture": "COMPLIANT"
+      },
+      "supported_process_ids": ["proc-equity-order-routing"],
+      "supported_team_ids": ["team-equity-trading-desk", "team-quant-strategies"],
+      "tags": {
+        "annualLicenseCost": 12000,
+        "fixProtocolVersion": "5.0SP2"
+      }
+    }
+  ],
+  "role_assignments": [
+    {
+      "assignment_id": "role-001",
+      "user_email": "elena.vance@atlas.enterprise",
+      "role_type": "PROCESS_OWNER",
+      "scope_type": "PROCESS",
+      "scope_id": "proc-intraday-margin-call",
+      "granted_at": "2026-06-15T09:00:00Z"
+    },
+    {
+      "assignment_id": "role-002",
+      "user_email": "elena.vance@atlas.enterprise",
+      "role_type": "TECH_LEAD",
+      "scope_type": "SYSTEM",
+      "scope_id": "asset-risk-analytics-py",
+      "granted_at": "2026-06-15T09:00:00Z"
+    },
+    {
+      "assignment_id": "role-003",
+      "user_email": "priya.nair@atlas.enterprise",
+      "role_type": "PRODUCT_OWNER",
+      "scope_type": "CAPABILITY",
+      "scope_id": "cap-collateral-settlement",
+      "granted_at": "2026-07-01T14:30:00Z"
+    },
+    {
+      "assignment_id": "role-004",
+      "user_email": "david.kowalski@atlas.enterprise",
+      "role_type": "CHANGE_AUTHORITY",
+      "scope_type": "DOMAIN",
+      "scope_id": "collateral-management",
+      "granted_at": "2026-08-10T11:00:00Z"
+    },
+    {
+      "assignment_id": "role-005",
+      "user_email": "sara.patel@atlas.enterprise",
+      "role_type": "SECURITY_OFFICER",
+      "scope_type": "TEAM",
+      "scope_id": "team-market-credit-risk",
+      "granted_at": "2026-09-01T08:00:00Z"
+    }
+  ]
+}
